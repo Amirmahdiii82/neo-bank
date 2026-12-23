@@ -3,6 +3,735 @@
   "namespaces": ["public"],
   "tables": [
     {
+      "name": "enrollment_video_challenges",
+      "schema": "public",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "varchar(4)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 4,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "consumed_at": {
+          "name": "consumed_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "enrollment_id": {
+          "name": "enrollment_id",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "public_id": {
+          "name": "public_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "uuidv7()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(16)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'ISSUED'",
+          "comment": null,
+          "collation": null,
+          "enumItems": ["ISSUED", "CONSUMED", "EXPIRED"],
+          "mappedType": "enum"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "version": {
+          "name": "version",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "1",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": ["enrollment_id", "created_at"],
+          "composite": true,
+          "constraint": false,
+          "keyName": "enrollment_video_challenges_enrollment_created_at_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": ["enrollment_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "enrollment_video_challenges_one_issued_per_enrollment",
+          "primary": false,
+          "unique": true,
+          "where": "(status)::text = 'ISSUED'::text"
+        },
+        {
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "enrollment_video_challenges_pkey",
+          "primary": true,
+          "unique": true
+        },
+        {
+          "columnNames": ["public_id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "enrollment_video_challenges_public_id_unique",
+          "primary": false,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "base_entity_id_positive",
+          "expression": "id > 0",
+          "definition": "CHECK ((id > 0))",
+          "columnName": "id"
+        },
+        {
+          "name": "enrollment_video_challenges_code_format",
+          "expression": "code ~ '^[0-9]{4}$'::text",
+          "definition": "CHECK (((code)::text ~ '^[0-9]{4}$'::text))",
+          "columnName": "code"
+        },
+        {
+          "name": "enrollment_video_challenges_consumed_at_matches_status",
+          "expression": "((status = 'CONSUMED'::text) AND (consumed_at IS NOT NULL)) OR ((status <> 'CONSUMED'::text) AND (consumed_at IS NULL))",
+          "definition": "CHECK (((((status)::text = 'CONSUMED'::text) AND (consumed_at IS NOT NULL)) OR (((status)::text <> 'CONSUMED'::text) AND (consumed_at IS NULL))))",
+          "columnName": "consumed_at"
+        },
+        {
+          "name": "enrollment_video_challenges_expiration_after_creation",
+          "expression": "expires_at > created_at",
+          "definition": "CHECK ((expires_at > created_at))",
+          "columnName": "created_at"
+        },
+        {
+          "name": "enrollment_video_challenges_status_valid",
+          "expression": "\"status\" in ('ISSUED', 'CONSUMED', 'EXPIRED')",
+          "definition": "check (\"status\" in ('ISSUED', 'CONSUMED', 'EXPIRED'))",
+          "columnName": "status"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "enrollment_video_challenges_enrollment_id_foreign": {
+          "columnNames": ["enrollment_id"],
+          "constraintName": "enrollment_video_challenges_enrollment_id_foreign",
+          "localTableName": "public.enrollment_video_challenges",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.enrollments",
+          "deleteRule": "restrict"
+        }
+      },
+      "comment": null
+    },
+    {
+      "name": "enrollment_video_upload_intents",
+      "schema": "public",
+      "columns": {
+        "challenge_id": {
+          "name": "challenge_id",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "declared_content_type": {
+          "name": "declared_content_type",
+          "type": "varchar(64)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": ["video/webm", "video/mp4"],
+          "mappedType": "enum"
+        },
+        "declared_size_bytes": {
+          "name": "declared_size_bytes",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "final_object_key": {
+          "name": "final_object_key",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "processing_lease_expires_at": {
+          "name": "processing_lease_expires_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "processing_lease_token": {
+          "name": "processing_lease_token",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "public_id": {
+          "name": "public_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "uuidv7()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "source_etag": {
+          "name": "source_etag",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "staging_object_key": {
+          "name": "staging_object_key",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(16)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "'PENDING'",
+          "comment": null,
+          "collation": null,
+          "enumItems": ["PENDING", "PROCESSING", "VERIFIED", "EXPIRED", "FAILED"],
+          "mappedType": "enum"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "verified_at": {
+          "name": "verified_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "version": {
+          "name": "version",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "1",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": ["challenge_id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "enrollment_video_upload_intents_challenge_id_unique",
+          "primary": false,
+          "unique": true
+        },
+        {
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "enrollment_video_upload_intents_pkey",
+          "primary": true,
+          "unique": true
+        },
+        {
+          "columnNames": ["public_id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "enrollment_video_upload_intents_public_id_unique",
+          "primary": false,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "base_entity_id_positive",
+          "expression": "id > 0",
+          "definition": "CHECK ((id > 0))",
+          "columnName": "id"
+        },
+        {
+          "name": "enrollment_video_upload_intents_content_type_valid",
+          "expression": "\"declared_content_type\" in ('video/webm', 'video/mp4')",
+          "definition": "check (\"declared_content_type\" in ('video/webm', 'video/mp4'))",
+          "columnName": "declared_content_type"
+        },
+        {
+          "name": "enrollment_video_upload_intents_final_key_prefix",
+          "expression": "final_object_key ~~ 'videos/%'::text",
+          "definition": "CHECK ((final_object_key ~~ 'videos/%'::text))",
+          "columnName": "final_object_key"
+        },
+        {
+          "name": "enrollment_video_upload_intents_lease_fields_paired",
+          "expression": "(processing_lease_token IS NULL) = (processing_lease_expires_at IS NULL)",
+          "definition": "CHECK (((processing_lease_token IS NULL) = (processing_lease_expires_at IS NULL)))",
+          "columnName": "processing_lease_expires_at"
+        },
+        {
+          "name": "enrollment_video_upload_intents_processing_requires_lease",
+          "expression": "(status <> 'PROCESSING'::text) OR (processing_lease_token IS NOT NULL)",
+          "definition": "CHECK ((((status)::text <> 'PROCESSING'::text) OR (processing_lease_token IS NOT NULL)))",
+          "columnName": "processing_lease_token"
+        },
+        {
+          "name": "enrollment_video_upload_intents_size_valid",
+          "expression": "(declared_size_bytes > 0) AND (declared_size_bytes <= 20971520)",
+          "definition": "CHECK (((declared_size_bytes > 0) AND (declared_size_bytes <= 20971520)))",
+          "columnName": "declared_size_bytes"
+        },
+        {
+          "name": "enrollment_video_upload_intents_staging_key_prefix",
+          "expression": "staging_object_key ~~ 'staging/%'::text",
+          "definition": "CHECK ((staging_object_key ~~ 'staging/%'::text))",
+          "columnName": "staging_object_key"
+        },
+        {
+          "name": "enrollment_video_upload_intents_status_valid",
+          "expression": "\"status\" in ('PENDING', 'PROCESSING', 'VERIFIED', 'EXPIRED', 'FAILED')",
+          "definition": "check (\"status\" in ('PENDING', 'PROCESSING', 'VERIFIED', 'EXPIRED', 'FAILED'))",
+          "columnName": "status"
+        },
+        {
+          "name": "enrollment_video_upload_intents_verified_requires_timestamp",
+          "expression": "(status <> 'VERIFIED'::text) OR (verified_at IS NOT NULL)",
+          "definition": "CHECK ((((status)::text <> 'VERIFIED'::text) OR (verified_at IS NOT NULL)))",
+          "columnName": "status"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "enrollment_video_upload_intents_challenge_id_foreign": {
+          "columnNames": ["challenge_id"],
+          "constraintName": "enrollment_video_upload_intents_challenge_id_foreign",
+          "localTableName": "public.enrollment_video_upload_intents",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.enrollment_video_challenges",
+          "deleteRule": "restrict"
+        }
+      },
+      "comment": null
+    },
+    {
       "name": "enrollments",
       "schema": "public",
       "columns": {
@@ -71,8 +800,18 @@
           "default": "'NATIONAL_CODE'",
           "comment": null,
           "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
+          "enumItems": [
+            "NATIONAL_CODE",
+            "FULL_NAME",
+            "BIRTH_DATE",
+            "REFERRAL_CODE",
+            "USERNAME",
+            "PASSWORD",
+            "OCCUPATION",
+            "VIDEO_VERIFICATION",
+            "COMPLETED"
+          ],
+          "mappedType": "enum"
         },
         "deleted_at": {
           "name": "deleted_at",
@@ -193,6 +932,23 @@
           "enumItems": [],
           "mappedType": "text"
         },
+        "occupation_id": {
+          "name": "occupation_id",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
         "password_hash": {
           "name": "password_hash",
           "type": "text",
@@ -275,8 +1031,15 @@
           "default": "'INITIAL'",
           "comment": null,
           "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
+          "enumItems": [
+            "INITIAL",
+            "IN_PROGRESS",
+            "PENDING_REVIEW",
+            "REJECTED",
+            "APPROVED",
+            "EXPIRED"
+          ],
+          "mappedType": "enum"
         },
         "updated_at": {
           "name": "updated_at",
@@ -372,7 +1135,15 @@
           "keyName": "enrollments_national_code_active_unique",
           "primary": false,
           "unique": true,
-          "where": "national_code IS NOT NULL AND status <> 'EXPIRED'"
+          "where": "(national_code IS NOT NULL) AND (status <> 'EXPIRED'::text)"
+        },
+        {
+          "columnNames": ["occupation_id"],
+          "composite": false,
+          "constraint": false,
+          "keyName": "enrollments_occupation_id_idx",
+          "primary": false,
+          "unique": false
         },
         {
           "columnNames": ["phone_number"],
@@ -381,7 +1152,7 @@
           "keyName": "enrollments_phone_active_unique",
           "primary": false,
           "unique": true,
-          "where": "status <> 'EXPIRED'"
+          "where": "status <> 'EXPIRED'::text"
         },
         {
           "columnNames": ["id"],
@@ -406,74 +1177,290 @@
           "keyName": "enrollments_username_active_unique",
           "primary": false,
           "unique": true,
-          "where": "username IS NOT NULL AND status <> 'EXPIRED'"
+          "where": "(username IS NOT NULL) AND (status <> 'EXPIRED'::text)"
         }
       ],
       "checks": [
         {
           "name": "base_entity_id_positive",
           "expression": "id > 0",
-          "definition": "check (id > 0)"
+          "definition": "CHECK ((id > 0))",
+          "columnName": "id"
         },
         {
           "name": "enrollments_current_step_valid",
-          "expression": "current_step in ('NATIONAL_CODE', 'FULL_NAME', 'BIRTH_DATE', 'REFERRAL_CODE', 'USERNAME', 'PASSWORD', 'OCCUPATION', 'VIDEO_VERIFICATION', 'COMPLETED')",
-          "definition": "check (current_step in ('NATIONAL_CODE', 'FULL_NAME', 'BIRTH_DATE', 'REFERRAL_CODE', 'USERNAME', 'PASSWORD', 'OCCUPATION', 'VIDEO_VERIFICATION', 'COMPLETED'))"
+          "expression": "\"current_step\" in ('NATIONAL_CODE', 'FULL_NAME', 'BIRTH_DATE', 'REFERRAL_CODE', 'USERNAME', 'PASSWORD', 'OCCUPATION', 'VIDEO_VERIFICATION', 'COMPLETED')",
+          "definition": "check (\"current_step\" in ('NATIONAL_CODE', 'FULL_NAME', 'BIRTH_DATE', 'REFERRAL_CODE', 'USERNAME', 'PASSWORD', 'OCCUPATION', 'VIDEO_VERIFICATION', 'COMPLETED'))",
+          "columnName": "current_step"
         },
         {
           "name": "enrollments_first_name_length",
           "expression": "char_length(first_name) <= 50",
-          "definition": "check (char_length(first_name) <= 50)"
+          "definition": "CHECK ((char_length(first_name) <= 50))",
+          "columnName": "first_name"
         },
         {
           "name": "enrollments_last_name_length",
           "expression": "char_length(last_name) <= 50",
-          "definition": "check (char_length(last_name) <= 50)"
+          "definition": "CHECK ((char_length(last_name) <= 50))",
+          "columnName": "last_name"
         },
         {
           "name": "enrollments_national_code_format",
-          "expression": "national_code ~ '^[0-9]{10}$'",
-          "definition": "check (national_code ~ '^[0-9]{10}$')"
+          "expression": "national_code ~ '^[0-9]{10}$'::text",
+          "definition": "CHECK (((national_code)::text ~ '^[0-9]{10}$'::text))",
+          "columnName": "national_code"
         },
         {
           "name": "enrollments_occupation_length",
           "expression": "char_length(occupation) <= 100",
-          "definition": "check (char_length(occupation) <= 100)"
+          "definition": "CHECK ((char_length(occupation) <= 100))",
+          "columnName": "occupation"
         },
         {
           "name": "enrollments_password_hash_length",
-          "expression": "char_length(password_hash) <= 72",
-          "definition": "check (char_length(password_hash) <= 72)"
+          "expression": "char_length(password_hash) <= 255",
+          "definition": "CHECK ((char_length(password_hash) <= 255))",
+          "columnName": "password_hash"
         },
         {
           "name": "enrollments_phone_number_format",
-          "expression": "phone_number ~ '^09[0-9]{9}$'",
-          "definition": "check (phone_number ~ '^09[0-9]{9}$')"
+          "expression": "phone_number ~ '^09[0-9]{9}$'::text",
+          "definition": "CHECK (((phone_number)::text ~ '^09[0-9]{9}$'::text))",
+          "columnName": "phone_number"
         },
         {
           "name": "enrollments_public_id_uuidv7",
           "expression": "uuid_extract_version(public_id) = 7",
-          "definition": "check (uuid_extract_version(public_id) = 7)"
+          "definition": "CHECK ((uuid_extract_version(public_id) = 7))",
+          "columnName": "public_id"
         },
         {
           "name": "enrollments_referral_code_length",
           "expression": "char_length(referral_code) <= 20",
-          "definition": "check (char_length(referral_code) <= 20)"
+          "definition": "CHECK ((char_length(referral_code) <= 20))",
+          "columnName": "referral_code"
         },
         {
           "name": "enrollments_status_valid",
-          "expression": "status in ('INITIAL', 'IN_PROGRESS', 'PENDING_REVIEW', 'REJECTED', 'APPROVED', 'EXPIRED')",
-          "definition": "check (status in ('INITIAL', 'IN_PROGRESS', 'PENDING_REVIEW', 'REJECTED', 'APPROVED', 'EXPIRED'))"
+          "expression": "\"status\" in ('INITIAL', 'IN_PROGRESS', 'PENDING_REVIEW', 'REJECTED', 'APPROVED', 'EXPIRED')",
+          "definition": "check (\"status\" in ('INITIAL', 'IN_PROGRESS', 'PENDING_REVIEW', 'REJECTED', 'APPROVED', 'EXPIRED'))",
+          "columnName": "status"
         },
         {
           "name": "enrollments_username_format",
-          "expression": "username ~ '^[a-z0-9._-]{3,30}$'",
-          "definition": "check (username ~ '^[a-z0-9._-]{3,30}$')"
+          "expression": "username ~ '^[a-z0-9_]{3,30}$'::text",
+          "definition": "CHECK ((username ~ '^[a-z0-9_]{3,30}$'::text))",
+          "columnName": "username"
+        },
+        {
+          "name": "enrollments_username_no_double_underscore",
+          "expression": "username !~ '__'::text",
+          "definition": "CHECK ((username !~ '__'::text))",
+          "columnName": "username"
         },
         {
           "name": "enrollments_video_key_length",
           "expression": "char_length(video_key) <= 500",
-          "definition": "check (char_length(video_key) <= 500)"
+          "definition": "CHECK ((char_length(video_key) <= 500))",
+          "columnName": "video_key"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "enrollments_occupation_id_foreign": {
+          "columnNames": ["occupation_id"],
+          "constraintName": "enrollments_occupation_id_foreign",
+          "localTableName": "public.enrollments",
+          "referencedColumnNames": ["id"],
+          "referencedTableName": "public.occupations",
+          "deleteRule": "restrict"
+        }
+      },
+      "comment": null
+    },
+    {
+      "name": "occupations",
+      "schema": "public",
+      "columns": {
+        "category": {
+          "name": "category",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "id": {
+          "name": "id",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": true,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(3)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 3,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "bigint",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "bigint"
+        },
+        "version": {
+          "name": "version",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "1",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": ["id"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "occupations_pkey",
+          "primary": true,
+          "unique": true
+        },
+        {
+          "columnNames": ["title"],
+          "composite": false,
+          "constraint": true,
+          "keyName": "occupations_title_unique",
+          "primary": false,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "base_entity_id_positive",
+          "expression": "id > 0",
+          "definition": "CHECK ((id > 0))",
+          "columnName": "id"
         }
       ],
       "triggers": [],

@@ -1,15 +1,18 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EntityManager, LockMode, OptimisticLockError } from '@mikro-orm/core';
 import { I18nService } from '@nestjs/i18n';
 import { hash, argon2id } from 'argon2';
 
+import { AppEnv } from '#enums/app-env.enum.js';
 import { AppHttpException } from '#errors/app-http.exception.js';
 import { ErrorCode } from '#errors/error.code.js';
 import { RedisService } from '#redis/redis.service.js';
 import { ENROLLMENTS_CONFIG } from '#config/enrollments.config.js';
 import type { EnrollmentsConfig } from '#config/enrollments.config.js';
+import { SERVER_CONFIG } from '#config/server.config.js';
+import type { ServerConfig } from '#config/server.config.js';
 import { Enrollment } from '#modules/enrollments/entities/enrollment.entity.js';
 import { Occupation } from '#modules/enrollments/entities/occupation.entity.js';
 import {
@@ -78,6 +81,7 @@ const MAX_CONCURRENT_HASHES = 10;
 
 @Injectable()
 export class EnrollmentsService {
+  private readonly logger = new Logger(EnrollmentsService.name);
   // Simple counting semaphore: bounds concurrent Argon2id hashing operations
   // so a distributed request burst cannot exhaust memory.
   private hashInFlight = 0;
@@ -145,8 +149,12 @@ export class EnrollmentsService {
       );
     }
 
-    // The OTP is deliberately not returned: delivery is not implemented yet.
-    // The endpoint answers 202 Accepted with an empty body.
+    // In development only, emit the generated OTP to server logs so local
+    // end-to-end onboarding can be verified without an external SMS gateway.
+    const getConfig = this.configService.get?.bind(this.configService);
+    if (getConfig?.<ServerConfig>(SERVER_CONFIG)?.env === AppEnv.Development) {
+      this.logger.log(`[DEV SMS] OTP for ${phoneNumber}: ${otp}`);
+    }
   }
 
   async verifyChallenge(
