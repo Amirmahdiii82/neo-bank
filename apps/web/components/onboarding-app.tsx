@@ -40,6 +40,7 @@ import {
   SearchIcon,
   SunIcon,
 } from './icons';
+import { BankDashboard } from './bank-dashboard';
 import { VideoKycStep } from './video-kyc-step';
 
 type ScreenId =
@@ -55,7 +56,8 @@ type ScreenId =
   | 'password'
   | 'occupation'
   | 'video-verification'
-  | 'status';
+  | 'status'
+  | 'dashboard';
 
 interface StoredSession {
   publicId: string;
@@ -119,7 +121,7 @@ const JALALI_YEARS = Array.from({ length: 85 }, (_, index) => 1390 - index);
 
 export function OnboardingApp() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [screen, setScreen] = useState<ScreenId>('welcome');
+  const [screen, setScreen] = useState<ScreenId>('dashboard');
   const [session, setSession] = useState<StoredSession | null>(null);
   const [enrollmentStatus, setEnrollmentStatus] = useState<EnrollmentStatus>('INITIAL');
   const [loading, setLoading] = useState(false);
@@ -181,7 +183,7 @@ export function OnboardingApp() {
     setScreen(STEP_TO_SCREEN[progress.currentStep] ?? 'national-code');
   }, []);
 
-  // Resume active enrollment session on reload
+  // Restore saved session metadata without hijacking the dashboard view
   useEffect(() => {
     try {
       const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -189,10 +191,9 @@ export function OnboardingApp() {
       const parsed = JSON.parse(raw) as StoredSession;
       if (!parsed.publicId || !parsed.accessToken) return;
       void getProgress(parsed.publicId, parsed.accessToken)
-        .then((progress) => {
+        .then(() => {
           setSession(parsed);
           setPhone(parsed.phoneNumber ?? '');
-          applyServerProgress(progress);
         })
         .catch(() => {
           window.sessionStorage.removeItem(SESSION_STORAGE_KEY);
@@ -201,7 +202,7 @@ export function OnboardingApp() {
     } catch {
       // Ignore corrupt storage
     }
-  }, [applyServerProgress]);
+  }, []);
 
   // Countdown timer on OTP screen
   useEffect(() => {
@@ -575,6 +576,18 @@ export function OnboardingApp() {
           </div>
 
           <div className="top-bar-actions">
+            {screen !== 'dashboard' && (
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => {
+                  setError(null);
+                  setScreen('dashboard');
+                }}
+              >
+                فضای اپ
+              </button>
+            )}
             <button
               type="button"
               className="icon-btn"
@@ -643,6 +656,13 @@ export function OnboardingApp() {
                   onClick={() => setScreen('overview')}
                 >
                   باز کردن حساب
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => setScreen('dashboard')}
+                >
+                  ورود مستقیم به فضای اپ (پیش‌نمایش)
                 </button>
               </div>
             </div>
@@ -1265,11 +1285,23 @@ export function OnboardingApp() {
               )}
 
               <div className="step-actions">
-                <button type="button" className="btn btn-primary" onClick={resetAll}>
-                  بازگشت به صفحه اصلی
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setScreen('dashboard')}
+                >
+                  ورود به فضای اصلی اپ
+                </button>
+                <button type="button" className="btn btn-secondary" onClick={resetAll}>
+                  شروع مجدد ثبت‌نام
                 </button>
               </div>
             </div>
+          )}
+
+          {/* Main Neo Bank App Space */}
+          {screen === 'dashboard' && (
+            <BankDashboard onStartOnboarding={() => setScreen('welcome')} />
           )}
         </main>
 

@@ -19,3 +19,6 @@ coverage/
 
 # macOS
 .DS_Store
+
+# Next.js auto-generated agent rules
+apps/web/AGENTS.md

@@ -808,3 +808,183 @@ body {
 .sheet-item span {
   color: var(--muted);
 }
+
+/* Bank Dashboard */
+.dash-root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dash-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.dash-balance-card {
+  background: linear-gradient(145deg, #2f7fe2 0%, #0050a9 100%);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 1.3rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dash-balance-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dash-balance-label {
+  font-size: 0.84rem;
+  opacity: 0.9;
+}
+
+.dash-eye-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dash-balance-amount {
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.dash-iban {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  letter-spacing: 0.06em;
+}
+
+.dash-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.dash-quick-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: 14px;
+  padding: 0.7rem 0.35rem;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.dash-quick-btn:hover {
+  border-color: var(--brand);
+  background: var(--surface-hover);
+}
+
+.dash-quick-icon {
+  font-size: 1.15rem;
+}
+
+.dash-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dash-section-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.dash-pill {
+  font-size: 0.74rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-weight: 600;
+}
+
+.dash-tx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.dash-tx-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+
+.dash-tx-item strong {
+  display: block;
+}
+
+.dash-tx-item span {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.tx-credit {
+  color: var(--credit);
+}
+
+.tx-debit {
+  color: var(--destructive);
+}
+
+.card-frozen {
+  filter: grayscale(0.85);
+  opacity: 0.85;
+}
+
+.dash-nav {
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.dash-nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.6rem 0.25rem;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.dash-nav-btn.active {
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+}
