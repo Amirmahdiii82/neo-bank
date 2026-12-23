@@ -1,0 +1,57 @@
+{
+  "name": "neo-bank",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "format": "oxfmt --write .",
+    "format:check": "turbo format:check",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test test:e2e test:redis test:db",
+    "test:e2e": "turbo test:e2e",
+    "test:redis": "turbo test:redis",
+    "test:db": "turbo test:db",
+    "test:coverage": "turbo test:coverage",
+    "docker:dev": "docker compose --env-file docker/env/.env.docker.dev --env-file docker/env/.env.monitoring -f docker/compose.yml up --build -d",
+    "docker:dev:down": "docker compose --env-file docker/env/.env.docker.dev --env-file docker/env/.env.monitoring -f docker/compose.yml down",
+    "docker:prod": "docker compose --env-file docker/env/.env.docker.prod --env-file docker/env/.env.monitoring -f docker/compose.prod.all.yml up --build -d",
+    "docker:prod:down": "docker compose --env-file docker/env/.env.docker.prod --env-file docker/env/.env.monitoring -f docker/compose.prod.all.yml down",
+    "docker:app:dev": "docker compose --env-file docker/env/.env.docker.dev -f docker/compose.app.dev.yml up --build -d",
+    "docker:app:dev:down": "docker compose --env-file docker/env/.env.docker.dev -f docker/compose.app.dev.yml down",
+    "docker:app:prod": "docker compose --env-file docker/env/.env.docker.prod -f docker/compose.app.prod.yml up --build -d",
+    "docker:app:prod:down": "docker compose --env-file docker/env/.env.docker.prod -f docker/compose.app.prod.yml down",
+    "docker:monitoring": "docker compose --env-file docker/env/.env.monitoring -f docker/compose.monitoring.yml up -d",
+    "docker:monitoring:down": "docker compose --env-file docker/env/.env.monitoring -f docker/compose.monitoring.yml down",
+    "docker:monitoring:logs": "docker compose --env-file docker/env/.env.monitoring -f docker/compose.monitoring.yml logs -f --tail 100",
+    "clean": "turbo clean",
+    "cm": "cz",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.2.4",
+    "@commitlint/config-conventional": "21.2.4",
+    "@swc/cli": "^0.8.1",
+    "@swc/core": "^1.16.20",
+    "commitizen": "4.3.1",
+    "cz-conventional-changelog": "3.3.0",
+    "husky": "9.1.7",
+    "lint-staged": "16.2.7",
+    "oxfmt": "0.74.0",
+    "oxlint": "1.89.0",
+    "turbo": "2.11.10",
+    "typescript": "6.0.3"
+  },
+  "config": {
+    "commitizen": {
+      "path": "./node_modules/cz-conventional-changelog"
+    }
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=10"
+  },
+  "packageManager": "pnpm@10.34.10"
+}

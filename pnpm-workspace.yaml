@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+allowBuilds:
+  '@swc/core': true
+  '@scarf/scarf': false
+  'cpu-features': false
+  protobufjs: false
+  ssh2: false
+  argon2: true

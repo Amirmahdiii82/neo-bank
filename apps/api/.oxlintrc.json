@@ -1,0 +1,20 @@
+{
+  "plugins": ["typescript", "node", "vitest", "import"],
+  "env": {
+    "node": true,
+    "vitest": true
+  },
+  "rules": {
+    "no-console": "error",
+    "no-process-env": "error",
+    "import/no-relative-parent-imports": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/config/env/env.config.ts"],
+      "rules": {
+        "no-process-env": "off"
+      }
+    }
+  ]
+}

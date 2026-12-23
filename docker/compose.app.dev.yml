@@ -1,0 +1,293 @@
+# Development environment: all three applications with hot reloading plus
+# PostgreSQL, Redis, MockServer, and pgAdmin for local development tools.
+#
+# Compose variable interpolation values come from an explicit env file
+# (copy docker/env/.env.docker.example to docker/env/.env.docker.dev and adjust):
+# docker compose --env-file docker/env/.env.docker.dev -f docker/compose.app.dev.yml up --build
+#
+# Application-internal configuration is injected via `env_file` (the apps'
+# own env files), not duplicated here. Only values that must differ from the
+# local files — container-to-container hostnames — are set under `environment`
+# (compose `environment` takes precedence over `env_file`).
+
+name: neo-bank-dev
+
+# Keep host-side json-file logs bounded: rotated per container instead of
+# growing without limit. Applies to every service in this file.
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile.dev
+    env_file:
+      - ../apps/api/env/.env.development
+    environment:
+      # Containers reach each other by service name, never localhost. The
+      # Redis credentials come from docker/env/.env.docker.dev so the container topology is
+      # independent of host-local values in the app env file (compose
+      # `environment` takes precedence over `env_file`).
+      REDIS_URL: redis://redis:6379
+      REDIS_USERNAME: default
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required in docker/env/.env.docker.dev}
+      # PostgreSQL connection URL: the container reaches the
+      # database by service name on the container port; credentials come
+      # from docker/env/.env.docker.dev (compose `environment` takes
+      # precedence over the host-local DATABASE_URL in the app env file).
+      DATABASE_URL: postgresql://${POSTGRES_USER:-neo_bank}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in docker/env/.env.docker.dev}@postgres:5432/${POSTGRES_DB:-neo_bank}
+      # Host-accessible Redis Insight URL, logged at API startup.
+      # Set only here: the API never advertises an address it cannot know
+      # exists, so local non-Docker development and production log nothing.
+      REDIS_INSIGHT_URL: http://localhost:${REDIS_INSIGHT_PORT:-8001}
+      # MockServer addresses, logged at API startup in development:
+      # the host URL for developers on the machine, the Docker URL for
+      # containers. Set only here — local non-Docker development and
+      # production log neither address.
+      MOCKSERVER_HOST_URL: http://localhost:${MOCKSERVER_PORT:-1080}
+      MOCKSERVER_DOCKER_URL: http://mockserver:1080
+      # Structured JSON in the container even though APP_ENV=development:
+      # the centralized logging pipeline (compose.monitoring.yml) collects
+      # and parses these logs. Host-side development keeps pino-pretty.
+      LOG_PRETTY: 'false'
+    volumes:
+      # Source bind mount for hot reloading; the named volumes keep the
+      # container-installed node_modules from being shadowed by the host's.
+      - ..:/repo
+      - root_node_modules:/repo/node_modules
+      - api_node_modules:/repo/apps/api/node_modules
+      - web_node_modules:/repo/apps/web/node_modules
+      - admin_node_modules:/repo/apps/admin/node_modules
+    ports:
+      - '${API_PORT:-3001}:3001'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *default-logging
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile.dev
+    volumes:
+      - ..:/repo
+      - root_node_modules:/repo/node_modules
+      - api_node_modules:/repo/apps/api/node_modules
+      - web_node_modules:/repo/apps/web/node_modules
+      - admin_node_modules:/repo/apps/admin/node_modules
+    ports:
+      - '${WEB_PORT:-3000}:3000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *default-logging
+
+  admin:
+    build:
+      context: ..
+      dockerfile: apps/admin/Dockerfile.dev
+    # Vite must listen on all interfaces inside the container.
+    # Vite must listen on all interfaces inside the container; pnpm forwards
+    # unrecognized flags to the script (a literal `--` would be passed through
+    # and Vite would stop flag parsing at it).
+    command: ['pnpm', 'dev', '--host', '0.0.0.0']
+    volumes:
+      - ..:/repo
+      - root_node_modules:/repo/node_modules
+      - api_node_modules:/repo/apps/api/node_modules
+      - web_node_modules:/repo/apps/web/node_modules
+      - admin_node_modules:/repo/apps/admin/node_modules
+    ports:
+      - '${ADMIN_PORT:-5173}:5173'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:5173').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *default-logging
+
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-neo_bank}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in docker/env/.env.docker.dev}
+      POSTGRES_DB: ${POSTGRES_DB:-neo_bank}
+      # UTC-first storage policy: the effective server TimeZone is
+      # pinned explicitly — initdb derives it from the container timezone, so
+      # SHOW TimeZone always returns UTC regardless of image or env drift.
+      TZ: UTC
+    volumes:
+      # PostgreSQL 18+ images store data in major-version subdirectories
+      # under /var/lib/postgresql (docker-library/postgres#1259) and refuse
+      # the legacy /var/lib/postgresql/data mount.
+      - postgres_dev_data:/var/lib/postgresql
+    ports:
+      # Bound to loopback: dev infrastructure must not be
+      # reachable from LAN peers; host-local tools connect through 127.0.0.1,
+      # containers use the internal network.
+      - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+
+  redis:
+    # Version-pinned (was :latest): 7.4.0-v8 bundles Redis server 7.4.7 —
+    # the exact build the stack ran before the pin, verified by digest.
+    image: redis/redis-stack:7.4.0-v8
+    # Data is intentionally ephemeral: no persistence, no volume, no AOF.
+    # Authentication is enabled in every environment so dev matches prod.
+    # The Stack entrypoint starts redis-server plus the bundled modules and
+    # Redis Insight; server args are passed through REDIS_ARGS.
+    # --maxmemory bounds the never-evicting idempotency recordspace in dev
+    # too, mirroring production (security gate ).
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required in docker/env/.env.docker.dev}
+      REDIS_ARGS: >-
+        --save ''
+        --appendonly no
+        --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required in docker/env/.env.docker.dev}
+        --maxmemory 256mb
+    ports:
+      # Bound to loopback: same rationale as the postgres
+      # port — dev infrastructure stays off the LAN; containers use the
+      # internal network.
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+      # Redis Insight, bundled in the Stack image: development only.
+      - '127.0.0.1:${REDIS_INSIGHT_PORT:-8001}:8001'
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli -a "$$REDIS_PASSWORD" ping | grep PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+
+  # MockServer: development-only HTTP mock for resilience testing.
+  # Simulates downstream service behavior — timeouts, 5xx responses, delays,
+  # failure-then-recovery sequences — so the API's resilience patterns can be
+  # exercised repeatably. Expectations are ephemeral (no volume): every
+  # container restart starts from a clean state. The image is distroless (no
+  # shell, no curl/wget) and ships a built-in HEALTHCHECK probing
+  # PUT /mockserver/status, so no healthcheck override is defined here.
+  # Nothing depends on this service: the API only logs its address.
+  mockserver:
+    image: mockserver/mockserver:9.2.0
+    ports:
+      # Control API, mocked endpoints, and dashboard all on one port. Bound
+      # to loopback explicitly: the control API is unauthenticated and can
+      # forward requests to arbitrary targets, so it must never be reachable
+      # from other network peers (containers use the internal network).
+      - '127.0.0.1:${MOCKSERVER_PORT:-1080}:1080'
+    logging: *default-logging
+
+  # pgAdmin 4: development-only web UI for the dev stack's
+  # PostgreSQL. The server definition is auto-registered by rendering
+  # servers.json.template at startup — pgAdmin does not substitute ${VARS}
+  # in servers.json itself (upstream issue pgadmin-org/pgadmin4#8663), so a
+  # minimal render step runs before the image's original entrypoint. Nothing
+  # depends on this service: like Redis Insight and MockServer, it is a
+  # manual development tool.
+  pgadmin:
+    image: dpage/pgadmin4:9.19
+    entrypoint:
+      ['/bin/sh', '-c', 'python3 /pgadmin4/render_servers.py && exec /entrypoint.sh "$@"', '--']
+    environment:
+      # Initial pgAdmin administrator login — required interpolation values
+      # (PGADMIN_DEFAULT_EMAIL / PGADMIN_DEFAULT_PASSWORD), documented in
+      # docker/env/.env.docker.example; never hardcoded here.
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:?PGADMIN_DEFAULT_EMAIL is required in docker/env/.env.docker.dev}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?PGADMIN_DEFAULT_PASSWORD is required in docker/env/.env.docker.dev}
+      # Skip the master-password prompt (development only): the server
+      # password comes from the rendered server definition.
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: 'False'
+      # The rendered definition goes to /tmp (the container user cannot write
+      # /pgadmin4/, so the rendered file itself never lands on the volume);
+      # this documented override tells pgAdmin to read it from there. pgAdmin
+      # still persists the imported password inside its configuration
+      # database on the pgadmin_data volume by design — delete the volume to
+      # purge it.
+      PGADMIN_SERVER_JSON_FILE: /tmp/servers.json
+      # Values for the rendered server definition — the same interpolation
+      # source the postgres service uses (single source of truth).
+      POSTGRES_USER: ${POSTGRES_USER:-neo_bank}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required in docker/env/.env.docker.dev}
+      POSTGRES_DB: ${POSTGRES_DB:-neo_bank}
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./pgadmin/servers.json.template:/pgadmin4/servers.json.template:ro
+      - ./pgadmin/render_servers.py:/pgadmin4/render_servers.py:ro
+    ports:
+      # Bound to loopback: same rationale as the postgres
+      # port — dev infrastructure stays off the LAN; containers use the
+      # internal network. Internal port 80 is the image default.
+      - '127.0.0.1:${PGADMIN_PORT:-5050}:80'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *default-logging
+
+  # PGSTY Silo: development-only private object storage. The API
+  # does not depend on Silo startup and continues serving other operations.
+  silo:
+    image: docker.io/pgsty/silo:RELEASE.2026-11-12T00-00-00Z@sha256:c20d112390b9a9ce8c11b8af95ad35bcaa62f4759663c09c936cd8d2b511f329
+    command: ['server', '/data', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${SILO_ROOT_USER:?SILO_ROOT_USER is required in docker/env/.env.docker.dev}
+      MINIO_ROOT_PASSWORD: ${SILO_ROOT_PASSWORD:?SILO_ROOT_PASSWORD is required in docker/env/.env.docker.dev}
+    volumes:
+      - silo_dev_data:/data
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    healthcheck:
+      test: ['CMD', 'silo', 'healthcheck', 'ready']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *default-logging
+
+volumes:
+  postgres_dev_data:
+  pgadmin_data:
+  silo_dev_data:
+  root_node_modules:
+  api_node_modules:
+  web_node_modules:
+  admin_node_modules:

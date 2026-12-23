@@ -1,0 +1,21 @@
+node_modules/
+.turbo/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+!.env.docker.example
+!.env.monitoring.example
+# pnpm store
+/.pnpm-store/
+# Vitest
+**/.vitest/
+
+# Mimosa plugin runtime state
+**/.mimosa
+
+# macOS
+.DS_Store

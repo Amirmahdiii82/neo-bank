@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Omit HTML boilerplate from GitHub language statistics (linguist).
+*.html linguist-generated

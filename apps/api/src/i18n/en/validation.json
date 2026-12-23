@@ -1,0 +1,20 @@
+{
+  "phoneNumber": "Phone number must be an Iranian mobile number in the format 09XXXXXXXXX.",
+  "otp": "OTP must be a six-digit numeric string.",
+  "nationalCode": "The provided national code is invalid.",
+  "firstName": "The provided first name is invalid.",
+  "lastName": "The provided last name is invalid.",
+  "birthDate": "The provided birth date is invalid.",
+  "referralCode": "The provided referral code is invalid.",
+  "username": "The provided username is invalid.",
+  "password": {
+    "min": "Password must be at least 8 characters.",
+    "max": "Password must be at most 128 characters.",
+    "charset": "Password contains invalid characters."
+  },
+  "occupation": "The provided occupation is invalid.",
+  "occupationNotInCatalog": "The occupation must be one of the approved titles from the catalog.",
+  "invalid_type": "Expected {expected}, but received {received}.",
+  "videoContentType": "Only video/webm and video/mp4 are supported.",
+  "videoSize": "Video size must be an integer from 1 to 20971520 bytes."
+}
